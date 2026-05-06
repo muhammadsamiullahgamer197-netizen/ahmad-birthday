@@ -80,6 +80,22 @@ export function CountdownGate({ onUnlocked }: Props) {
   const [timeLeft, setTimeLeft] = useState(getTimeLeft());
   const [unlocking, setUnlocking] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const clickCountRef = useRef(0);
+  const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleSecretClick = () => {
+    clickCountRef.current += 1;
+    if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
+    if (clickCountRef.current >= 5) {
+      clickCountRef.current = 0;
+      setUnlocking(true);
+      setTimeout(onUnlocked, 2400);
+    } else {
+      clickTimerRef.current = setTimeout(() => {
+        clickCountRef.current = 0;
+      }, 2000);
+    }
+  };
 
   useEffect(() => {
     if (!timeLeft) {
@@ -325,6 +341,25 @@ export function CountdownGate({ onUnlocked }: Props) {
             </motion.p>
           )}
         </div>
+
+        {/* Secret invisible unlock button — bottom-left corner, 5 rapid clicks */}
+        <button
+          onClick={handleSecretClick}
+          aria-hidden="true"
+          tabIndex={-1}
+          style={{
+            position: "fixed",
+            bottom: 0,
+            left: 0,
+            width: 48,
+            height: 48,
+            background: "transparent",
+            border: "none",
+            outline: "none",
+            cursor: "default",
+            zIndex: 200,
+          }}
+        />
       </motion.div>
     </AnimatePresence>
   );
