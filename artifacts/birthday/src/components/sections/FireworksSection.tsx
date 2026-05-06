@@ -1,23 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { playFirework } from "@/lib/sounds";
+import { playRocketWhoosh, playFireworkBoom } from "@/lib/sounds";
 
 interface Particle {
   x: number; y: number; vx: number; vy: number;
-  life: number; color: string; r: number;
+  life: number; color: string; r: number; trail: { x: number; y: number }[];
 }
 interface Rocket {
   x: number; y: number; vy: number; color: string; targetY: number;
+  trail: { x: number; y: number }[];
 }
 
 const COLORS = [
-  "#FFD700", "#FFA500", "#FF69B4", "#00BFFF", "#7B2FBE",
+  "#FFD700", "#FFA500", "#FF69B4", "#00BFFF", "#9B59B6",
   "#FFFFFF", "#FF4500", "#ADFF2F", "#00FFFF", "#FF1493",
 ];
 
-function randomColor() {
-  return COLORS[Math.floor(Math.random() * COLORS.length)];
-}
+function rndColor() { return COLORS[Math.floor(Math.random() * COLORS.length)]; }
 
 export function FireworksSection() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -29,10 +28,7 @@ export function FireworksSection() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
+    const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
     resize();
     window.addEventListener("resize", resize);
 
@@ -40,53 +36,71 @@ export function FireworksSection() {
     const rockets: Rocket[] = [];
 
     const explode = (x: number, y: number) => {
-      playFirework();
-      const color = randomColor();
-      const count = 80 + Math.floor(Math.random() * 60);
+      playFireworkBoom();
+      const color = rndColor();
+      const count = 90 + Math.floor(Math.random() * 70);
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
-        const speed = Math.random() * 5 + 1.5;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = Math.random() * 5.5 + 1.5;
         particles.push({
           x, y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           life: 1,
-          color: i % 5 === 0 ? "#FFFFFF" : color,
-          r: Math.random() * 3 + 1,
+          color: i % 6 === 0 ? "#FFFFFF" : color,
+          r: Math.random() * 3.5 + 0.8,
+          trail: [],
         });
+      }
+      // Gold ring burst
+      const ring = rndColor();
+      for (let i = 0; i < 40; i++) {
+        const angle = (Math.PI * 2 * i) / 40;
+        particles.push({ x, y, vx: Math.cos(angle) * 7, vy: Math.sin(angle) * 7, life: 0.7, color: ring, r: 1.5, trail: [] });
       }
     };
 
-    const launchRocket = () => {
-      rockets.push({
-        x: canvas.width * (0.15 + Math.random() * 0.7),
-        y: canvas.height,
-        vy: -(Math.random() * 8 + 10),
-        color: randomColor(),
-        targetY: canvas.height * (0.08 + Math.random() * 0.4),
-      });
+    const launchRocket = (forceX?: number) => {
+      const x = forceX ?? canvas.width * (0.1 + Math.random() * 0.8);
+      const targetY = canvas.height * (0.05 + Math.random() * 0.38);
+      const speed = Math.random() * 6 + 10;
+      playRocketWhoosh((canvas.height - targetY) / speed * 16);
+      rockets.push({ x, y: canvas.height, vy: -speed, color: rndColor(), targetY, trail: [] });
     };
 
     let launched = 0;
-    const launchInterval = setInterval(() => {
-      if (launched < 18) { launchRocket(); launched++; }
-    }, 500);
-    const sparseInterval = setInterval(launchRocket, 2800);
-    setTimeout(() => setTextVisible(true), 1500);
+    const fastInterval = setInterval(() => {
+      if (launched < 20) { launchRocket(); launched++; }
+    }, 480);
+    const sparseInterval = setInterval(launchRocket, 2600);
+    setTimeout(() => setTextVisible(true), 1400);
 
     let raf: number;
     const draw = () => {
-      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      // Rockets with trail
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 14) r.trail.shift();
+        // Draw trail
+        r.trail.forEach((pt, ti) => {
+          const a = ti / r.trail.length;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 2 * a, 0, Math.PI * 2);
+          ctx.fillStyle = r.color;
+          ctx.globalAlpha = a * 0.6;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        });
         r.y += r.vy;
-        r.vy *= 0.98;
+        r.vy += 0.18;
         ctx.beginPath();
-        ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
-        ctx.fillStyle = r.color;
-        ctx.shadowBlur = 14;
+        ctx.arc(r.x, r.y, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff";
+        ctx.shadowBlur = 16;
         ctx.shadowColor = r.color;
         ctx.fill();
         ctx.shadowBlur = 0;
@@ -96,17 +110,21 @@ export function FireworksSection() {
         }
       }
 
+      // Particles with trail
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 6) p.trail.shift();
         p.x += p.vx; p.y += p.vy;
-        p.vy += 0.08; p.vx *= 0.99;
-        p.life -= 0.012;
+        p.vy += 0.09; p.vx *= 0.985;
+        p.life -= 0.013;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
+        // Glowing particle
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
         ctx.globalAlpha = p.life;
         ctx.fillStyle = p.color;
-        ctx.shadowBlur = 6;
+        ctx.shadowBlur = 10;
         ctx.shadowColor = p.color;
         ctx.fill();
         ctx.globalAlpha = 1;
@@ -118,7 +136,7 @@ export function FireworksSection() {
 
     return () => {
       cancelAnimationFrame(raf);
-      clearInterval(launchInterval);
+      clearInterval(fastInterval);
       clearInterval(sparseInterval);
       window.removeEventListener("resize", resize);
     };
@@ -131,15 +149,24 @@ export function FireworksSection() {
     >
       <canvas ref={canvasRef} className="absolute inset-0" />
       <div className="relative z-10 text-center px-6">
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: textVisible ? 1 : 0 }}
-          transition={{ duration: 1.5 }}
-          style={{ fontFamily: "'Playfair Display', serif" }}
-          className="text-2xl md:text-4xl text-yellow-300 tracking-wide italic"
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: textVisible ? 1 : 0, scale: textVisible ? 1 : 0.8 }}
+          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         >
-          For you, Ahmad — every color in the sky
-        </motion.p>
+          <p
+            style={{ fontFamily: "'Playfair Display', serif" }}
+            className="text-3xl md:text-5xl text-yellow-300 tracking-wide italic drop-shadow-[0_0_30px_rgba(255,215,0,0.6)]"
+          >
+            For you, Ahmad
+          </p>
+          <p
+            style={{ fontFamily: "'Inter', sans-serif" }}
+            className="text-yellow-500/70 text-lg mt-3 tracking-[0.25em]"
+          >
+            EVERY COLOR IN THE SKY
+          </p>
+        </motion.div>
       </div>
     </section>
   );
