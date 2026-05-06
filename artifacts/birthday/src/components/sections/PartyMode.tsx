@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { gsap } from "gsap";
+import { playPartyHorn } from "@/lib/sounds";
 
 function MiniRobot({ index }: { index: number }) {
   const colors = ["#FFD700", "#00BFFF", "#FF69B4", "#ADFF2F"];
@@ -145,7 +146,7 @@ export function PartyMode() {
       <motion.button
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        onClick={() => setPartyStarted(true)}
+        onClick={() => { setPartyStarted(true); playPartyHorn(); }}
         data-testid="start-party-btn"
         className="relative z-10 px-10 py-4 rounded-full font-semibold text-lg tracking-wide text-black"
         style={{

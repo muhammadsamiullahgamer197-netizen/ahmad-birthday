@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { playFirework } from "@/lib/sounds";
 
 interface Particle {
   x: number; y: number; vx: number; vy: number;
-  life: number; maxLife: number; color: string; r: number;
+  life: number; color: string; r: number;
 }
 interface Rocket {
   x: number; y: number; vy: number; color: string; targetY: number;
@@ -39,6 +40,7 @@ export function FireworksSection() {
     const rockets: Rocket[] = [];
 
     const explode = (x: number, y: number) => {
+      playFirework();
       const color = randomColor();
       const count = 80 + Math.floor(Math.random() * 60);
       for (let i = 0; i < count; i++) {
@@ -48,7 +50,7 @@ export function FireworksSection() {
           x, y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          life: 1, maxLife: 1,
+          life: 1,
           color: i % 5 === 0 ? "#FFFFFF" : color,
           r: Math.random() * 3 + 1,
         });
@@ -57,30 +59,23 @@ export function FireworksSection() {
 
     const launchRocket = () => {
       rockets.push({
-        x: canvas.width * (0.2 + Math.random() * 0.6),
+        x: canvas.width * (0.15 + Math.random() * 0.7),
         y: canvas.height,
         vy: -(Math.random() * 8 + 10),
         color: randomColor(),
-        targetY: canvas.height * (0.1 + Math.random() * 0.4),
+        targetY: canvas.height * (0.08 + Math.random() * 0.4),
       });
     };
 
     let launched = 0;
-    let raf: number;
-    let elapsed = 0;
-
     const launchInterval = setInterval(() => {
-      if (launched < 20) { launchRocket(); launched++; }
-    }, 600);
-
-    const sparseInterval = setInterval(() => {
-      launchRocket();
-    }, 2500);
-
+      if (launched < 18) { launchRocket(); launched++; }
+    }, 500);
+    const sparseInterval = setInterval(launchRocket, 2800);
     setTimeout(() => setTextVisible(true), 1500);
 
+    let raf: number;
     const draw = () => {
-      elapsed++;
       ctx.fillStyle = "rgba(0,0,0,0.18)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -91,7 +86,7 @@ export function FireworksSection() {
         ctx.beginPath();
         ctx.arc(r.x, r.y, 3, 0, Math.PI * 2);
         ctx.fillStyle = r.color;
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 14;
         ctx.shadowColor = r.color;
         ctx.fill();
         ctx.shadowBlur = 0;
@@ -103,10 +98,8 @@ export function FireworksSection() {
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.08;
-        p.vx *= 0.99;
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.08; p.vx *= 0.99;
         p.life -= 0.012;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
         ctx.beginPath();

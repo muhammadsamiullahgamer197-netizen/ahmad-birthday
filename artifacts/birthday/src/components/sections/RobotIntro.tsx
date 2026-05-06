@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { playFirework, playBirthdayFanfare } from "@/lib/sounds";
 
 interface Props {
   onComplete: () => void;
@@ -141,8 +142,12 @@ export function RobotIntro({ onComplete }: Props) {
     };
     const positions = [[0.2, 0.3], [0.5, 0.2], [0.8, 0.3], [0.35, 0.5], [0.65, 0.5]];
     positions.forEach(([px, py], i) => {
-      setTimeout(() => explode((canvas.width * px), (canvas.height * py)), i * 400);
+      setTimeout(() => {
+        explode((canvas.width * px), (canvas.height * py));
+        playFirework();
+      }, i * 400);
     });
+    setTimeout(() => playBirthdayFanfare(), 500);
 
     const draw = () => {
       ctx.fillStyle = "rgba(0,0,0,0.15)";
