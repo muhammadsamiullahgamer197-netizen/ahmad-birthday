@@ -1,10 +1,24 @@
 let currentUtterance: SpeechSynthesisUtterance | null = null;
+let resumeInterval: ReturnType<typeof setInterval> | null = null;
+
+// Chrome Android pauses speech after ~15s — keep nudging it
+function startResumeHack() {
+  stopResumeHack();
+  resumeInterval = setInterval(() => {
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+  }, 5000);
+}
+function stopResumeHack() {
+  if (resumeInterval) { clearInterval(resumeInterval); resumeInterval = null; }
+}
 
 export function speak(
   text: string,
   opts: { rate?: number; pitch?: number; onEnd?: () => void; onStart?: () => void } = {}
 ) {
   window.speechSynthesis.cancel();
+  stopResumeHack();
+
   const u = new SpeechSynthesisUtterance(text);
   u.rate = opts.rate ?? 0.88;
   u.pitch = opts.pitch ?? 1.15;
@@ -24,14 +38,49 @@ export function speak(
   );
   if (preferred) u.voice = preferred;
 
+  // Fallback timeout — mobile browsers (iOS/Chrome Android) often silently
+  // swallow onend. Estimate speech duration from word count and fire callback anyway.
+  const wordCount = text.trim().split(/\s+/).length;
+  const estimatedMs = Math.max(2000, (wordCount / (u.rate * 2.5)) * 1000 + 800);
+  let done = false;
+
+  const fallback = setTimeout(() => {
+    if (!done) {
+      done = true;
+      stopResumeHack();
+      window.speechSynthesis.cancel();
+      opts.onEnd?.();
+    }
+  }, estimatedMs);
+
   if (opts.onStart) u.onstart = opts.onStart;
-  if (opts.onEnd) u.onend = opts.onEnd;
+
+  u.onend = () => {
+    if (!done) {
+      done = true;
+      clearTimeout(fallback);
+      stopResumeHack();
+      opts.onEnd?.();
+    }
+  };
+
+  u.onerror = () => {
+    if (!done) {
+      done = true;
+      clearTimeout(fallback);
+      stopResumeHack();
+      opts.onEnd?.();
+    }
+  };
+
   currentUtterance = u;
+  startResumeHack();
   window.speechSynthesis.speak(u);
 }
 
 export function stopSpeaking() {
   window.speechSynthesis.cancel();
+  stopResumeHack();
   currentUtterance = null;
 }
 
@@ -41,5 +90,7 @@ export function initVoices(): Promise<void> {
     const voices = window.speechSynthesis.getVoices();
     if (voices.length > 0) { resolve(); return; }
     window.speechSynthesis.onvoiceschanged = () => resolve();
+    // Fallback — some mobile browsers never fire onvoiceschanged
+    setTimeout(resolve, 1500);
   });
 }
