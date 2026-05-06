@@ -2,5 +2,8 @@
   "buildCommand": "cd ../.. && pnpm --filter @workspace/birthday run build",
   "outputDirectory": "dist",
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
-  "framework": "vite"
+  "framework": "vite",
+  "env": {
+    "NODE_ENV": "production"
+  }
 }
