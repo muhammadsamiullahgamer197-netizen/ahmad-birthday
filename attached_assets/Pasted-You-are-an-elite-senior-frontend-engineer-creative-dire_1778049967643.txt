@@ -1,0 +1,122 @@
+You are an elite senior frontend engineer, creative director, motion designer, and Three.js expert.
+Your task is to build a luxury cinematic interactive birthday website.
+🎁 CONTEXT This is a premium digital birthday gift from Muhammad Samiullah to his best friend Ahmad Shahzad for 7 May 2026.
+💎 QUALITY BAR The result must feel like a $10,000+ product
+
+* Ultra smooth animations
+* Cinematic transitions
+* Emotional storytelling
+* Zero lag
+* Clean, modular, production-level code
+🎨 DESIGN SYSTEM
+
+* Dark luxury theme (black + gold + neon glow)
+* Glassmorphism UI (blur, transparency, reflections)
+* Soft glowing gradients
+* Premium fonts (Playfair Display + Inter)
+* Apple-level minimalism + Tesla-level smoothness
+* Fully responsive (mobile + desktop)
+🎬 EXPERIENCE FLOW (STRICT ORDER)
+1. CINEMATIC LOADING SCENE
+
+* Full black screen
+* Particle/star background (canvas)
+* Text fades in: "A special experience is loading…"
+* Smooth progress bar
+* Ambient sound (optional)
+2. ROBOT INTRO 🤖
+
+* A futuristic robot (3D or animated UI avatar) appears
+* Robot speaks (text + optional voice):
+"Hey! What’s today’s date?"
+* Show a date picker UI
+* ONLY selectable date: 7 May
+3. INTERACTION
+When user selects 7 May:
+Robot reacts dramatically:
+"Wait… 7 May?"
+Pause…
+"That’s not just a date…"
+"It’s a very special day."
+Then:
+🎇 FIREWORKS explode (canvas or Three.js) With realistic sound effects
+Robot says:
+"It’s your birthday, Ahmad Shahzad 🎉"
+4. HERO SECTION
+
+* Big animated text (GSAP): "Happy Birthday Ahmad Shahzad 🎉"
+* Subtext: "From your brother, Muhammad Samiullah"
+* Smooth fade + slide animations
+* Background particles + glow
+5. FIREWORK SHOW 🎆
+
+* Realistic fireworks (canvas)
+* Multiple bursts
+* Gold + neon colors
+* Sound sync
+6. 3D CAKE SCENE 🎂 (Three.js REQUIRED)
+
+* Render a luxury 3D cake
+* Candles light up with flame animation
+* Soft glow lighting
+Button: "Cut the Cake"
+On click:
+
+* Knife animation cuts cake
+* Cake splits smoothly
+* Confetti explosion
+* Background birthday music starts
+* Multiple robot characters appear and celebrate
+7. ROBOT PARTY MODE 🤖🕺
+
+* Multiple animated robots dancing
+* Neon lights flash
+* Music playing
+* Floating emojis/confetti
+* Camera movement (slight parallax)
+Button: "Start Party"
+8. MEMORY / WISHES SECTION 💬
+Floating glass cards with smooth hover:
+Examples:
+
+* "You’re not just a friend, you’re family ❤️"
+* "Thanks for every crazy memory 😂"
+* "Still can’t believe we survived those days"
+* "Legend since day one 🔥"
+Add animations:
+
+* Floating
+* Tilt on hover
+* Glow borders
+9. FINAL MESSAGE ❤️
+Centered elegant text:
+"Happy Birthday once again, Ahmad. — Your brother, Samiullah"
+Soft fade out + ambient music
+⚡ TECH REQUIREMENTS
+
+* HTML, Tailwind CSS, JavaScript
+* GSAP for animations
+* Three.js for 3D scenes
+* Canvas for particles + fireworks
+* Modular code structure
+* Clean, readable, production-level code
+✨ EXTRA FEATURES
+
+* Background music toggle button
+* Custom glowing cursor
+* Mouse-based parallax effect
+* Smooth scroll transitions
+* Performance optimized (no lag)
+📦 OUTPUT FORMAT
+
+* Provide FULL working code
+* Separate files:
+   * index.html
+   * style.css (if needed)
+   * main.js
+* Include CDN links for:
+   * Tailwind
+   * GSAP
+   * Three.js
+🎯 FINAL GOAL
+This must feel like a magical, emotional, cinematic experience — not just a website.
