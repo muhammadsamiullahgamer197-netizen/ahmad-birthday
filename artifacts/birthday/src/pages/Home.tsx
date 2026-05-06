@@ -15,7 +15,9 @@ import { MusicToggle } from "@/components/MusicToggle";
 type Phase = "countdown" | "loading" | "robot" | "main";
 
 const TARGET = new Date("2026-05-07T00:00:00");
-const isUnlocked = () => Date.now() >= TARGET.getTime();
+const isUnlocked = () =>
+  Date.now() >= TARGET.getTime() ||
+  new URLSearchParams(window.location.search).get("preview") === "true";
 
 export default function Home() {
   const [phase, setPhase] = useState<Phase>(isUnlocked() ? "loading" : "countdown");
